@@ -22,15 +22,16 @@ const statusMessages = {
 };
 
 interface Props {
+  active: boolean;
   lang: Lang;
-  initialSample: PillSampleId;
+  sample: PillSampleId;
+  onSample: (sample: PillSampleId) => void;
   flagged: PillSampleId[];
   onFlag: (sample: PillSampleId) => void;
   onReview: () => void;
 }
 
-export default function PillScreenerView({ lang, initialSample, flagged, onFlag, onReview }: Props) {
-  const [sample, setSample] = useState(initialSample);
+export default function PillScreenerView({ active, lang, sample, onSample, flagged, onFlag, onReview }: Props) {
   const [progress, setProgress] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [resultReady, setResultReady] = useState(false);
@@ -74,6 +75,10 @@ export default function PillScreenerView({ lang, initialSample, flagged, onFlag,
   }, [resultReady]);
 
   useEffect(() => {
+    if (!active) {
+      setPlaying(false);
+      return;
+    }
     if (!playing) return;
     let frame = 0;
     let previous = performance.now();
@@ -85,7 +90,7 @@ export default function PillScreenerView({ lang, initialSample, flagged, onFlag,
     }
     frame = requestAnimationFrame(advance);
     return () => cancelAnimationFrame(frame);
-  }, [playing]);
+  }, [active, playing]);
 
   useEffect(() => {
     if (!recordingComplete) return;
@@ -111,11 +116,18 @@ export default function PillScreenerView({ lang, initialSample, flagged, onFlag,
     setPlaying(true);
   }
 
+  function selectSample(id: PillSampleId) {
+    if (id === sample) return;
+    setPlaying(false);
+    seek(0);
+    onSample(id);
+  }
+
   return (
     <>
       <header className="page-heading">
         <h1>{copy('Pill screening', 'ট্যাবলেট যাচাই')[lang]}</h1>
-        <p>{copy('Compare how two tablet samples broke apart in water against a reference profile.', 'দুটি ট্যাবলেট পানিতে ভাঙার ধরন রেফারেন্স প্রোফাইলের সঙ্গে তুলনা করুন।')[lang]}</p>
+        <p>{copy('Choose a sample and replay its recording to compare how it broke apart in water with the reference.', 'একটি নমুনা বেছে নিয়ে রেকর্ডিং চালান। পানিতে তার ভাঙার ধরন রেফারেন্সের সঙ্গে তুলনা করুন।')[lang]}</p>
       </header>
       <div className="screening-layout">
         <section className="hardware" aria-labelledby="reader-heading">
@@ -128,7 +140,7 @@ export default function PillScreenerView({ lang, initialSample, flagged, onFlag,
           </div>
           <div className="hardware-stage">
             <Suspense fallback={<p role="status">{copy('Loading reader…', 'রিডার লোড হচ্ছে…')[lang]}</p>}>
-              <PillHardwareCanvas lang={lang} sample={sample} progress={progress} opticalHits={opticalHitsAtProgress(sample, progress)} isPlaying={playing} exploded={exploded} presetTrigger={reset} />
+              {active && <PillHardwareCanvas lang={lang} sample={sample} progress={progress} opticalHits={opticalHitsAtProgress(sample, progress)} isPlaying={playing} exploded={exploded} presetTrigger={reset} />}
             </Suspense>
           </div>
           <div className="hardware-controls">
@@ -147,12 +159,7 @@ export default function PillScreenerView({ lang, initialSample, flagged, onFlag,
             <div className="chart-heading">
               <h2 id="profiles-heading" tabIndex={-1}>{copy('Recorded profiles', 'রেকর্ড করা প্রোফাইল')[lang]}</h2>
               <div className="segmented" role="group" aria-label={copy('Sample', 'নমুনা')[lang]}>
-                {samples.map((id) => <button key={id} type="button" aria-pressed={id === sample} onClick={() => {
-                  if (id === sample) return;
-                  setPlaying(false);
-                  seek(0);
-                  setSample(id);
-                }}>{PILL_SAMPLES[id].label[lang]}</button>)}
+                {samples.map((id) => <button key={id} type="button" aria-pressed={id === sample} onClick={() => selectSample(id)}>{PILL_SAMPLES[id].label[lang]}</button>)}
               </div>
             </div>
             <div className="chart-key">
@@ -217,15 +224,21 @@ export default function PillScreenerView({ lang, initialSample, flagged, onFlag,
               <div><dt>{copy('Profile distance', 'প্রোফাইলের পার্থক্য')[lang]}</dt><dd>{displayNumber(score, 3)}</dd></div>
               <div><dt>{copy('Example threshold', 'উদাহরণের সীমা')[lang]}</dt><dd>{displayNumber(THRESHOLD, 3)}</dd></div>
             </dl>
-            {outside && <p className="screening-result-next">{copy('The sample exceeded the example threshold. Flag it for follow-up.', 'নমুনার পার্থক্য উদাহরণের সীমা ছাড়িয়েছে। পরবর্তী পর্যালোচনার জন্য চিহ্নিত করুন।')[lang]}</p>}
+            {outside && <p className="screening-result-next" role="status">{(isFlagged
+              ? copy('This sample is flagged in Session review.', 'নমুনাটি সেশনের পর্যালোচনায় চিহ্নিত আছে।')
+              : copy('The sample exceeded the example threshold. Flag it for follow-up.', 'নমুনার পার্থক্য উদাহরণের সীমা ছাড়িয়েছে। পরবর্তী পর্যালোচনার জন্য চিহ্নিত করুন।'))[lang]}</p>}
             <details className="screening-result-details">
               <summary>{copy('How the score is calculated', 'স্কোর যেভাবে হিসাব করা হয়')[lang]}<ChevronDown size={16} aria-hidden="true" /></summary>
               <p>{copy(`Add up the absolute differences in optical hits across all ${displayNumber(TOTAL_BINS)} time bins, then divide by the reference’s total hits.`, `${displayNumber(TOTAL_BINS)}টি সময়খণ্ডে সেন্সরের গণনার পার্থক্যের পরম মান যোগ করে রেফারেন্সের মোট গণনা দিয়ে ভাগ করা হয়।`)[lang]}</p>
             </details>
             <p className="screening-lab-note">{copy('Chemical identity requires a separate lab test.', 'রাসায়নিক উপাদান যাচাই করতে আলাদা ল্যাব পরীক্ষা লাগে।')[lang]}</p>
-            {outside && <button type="button" className="button button--outline screening-flag" onClick={() => onFlag(sample)} aria-pressed={isFlagged}>
+            {!outside && <button type="button" className="text-button screening-review-link" onClick={() => {
+              selectSample('bad');
+              runButton.current?.focus();
+            }}>{copy('Try Sample B', 'নমুনা বি দেখুন')[lang]}<ArrowUpRight size={16} aria-hidden="true" /></button>}
+            {outside && <button type="button" className="button button--outline screening-flag" onClick={() => onFlag(sample)}>
               {isFlagged ? <Check size={16} aria-hidden="true" /> : <Flag size={16} aria-hidden="true" />}
-              {isFlagged ? copy('Flagged in this session', 'এই সেশনে চিহ্নিত')[lang] : copy('Flag for review', 'পর্যালোচনার জন্য চিহ্নিত করুন')[lang]}
+              {isFlagged ? copy('Remove flag', 'চিহ্ন সরান')[lang] : copy('Flag for review', 'পর্যালোচনার জন্য চিহ্নিত করুন')[lang]}
             </button>}
             {outside && isFlagged && <button type="button" className="text-button screening-review-link" onClick={onReview}>
               {copy('Open session review', 'সেশনের পর্যালোচনা দেখুন')[lang]}<ArrowUpRight size={16} aria-hidden="true" />

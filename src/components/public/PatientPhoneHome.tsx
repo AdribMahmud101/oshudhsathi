@@ -27,7 +27,7 @@ export default function PatientPhoneHome({ lang, onStory, onReminders }: Props) 
         </span>
       </button>
       <button type="button" className="patient-phone-type" onClick={() => onStory('shuvo')}>
-        <Keyboard size={16} aria-hidden="true" />{copy('Prefer to type? Start here', 'লিখতে চান? এখান থেকে শুরু')[lang]}
+        <Keyboard size={16} aria-hidden="true" />{copy('See a typed example', 'লিখে জানানো সমস্যার উদাহরণ')[lang]}
       </button>
       <div className="patient-phone-shortcuts">
         {shortcuts.map(({ id, icon: Icon, title, detail }) => (

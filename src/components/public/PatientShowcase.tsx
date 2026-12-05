@@ -28,9 +28,9 @@ const phoneTabs = [
 
 type PhoneTab = typeof phoneTabs[number]['id'];
 type PhoneView = Exclude<PhoneTab, 'medicine'> | 'story';
-type Props = { lang: Lang; onLanguageChange: (lang: Lang) => void; onPharmacy: (caseId?: CaseId) => void };
+type Props = { active: boolean; lang: Lang; onLanguageChange: (lang: Lang) => void; onPharmacy: (caseId: CaseId, hasFollowUp: boolean) => void };
 
-export default function PatientShowcase({ lang, onLanguageChange, onPharmacy }: Props) {
+export default function PatientShowcase({ active, lang, onLanguageChange, onPharmacy }: Props) {
   const [phoneView, setPhoneView] = useState<PhoneView>('home');
   const [storyId, setStoryId] = useState(patientStories[0].id);
   const [stage, setStage] = useState(0);
@@ -40,16 +40,26 @@ export default function PatientShowcase({ lang, onLanguageChange, onPharmacy }: 
   const showingStory = phoneView === 'story';
   const channel = channels[story.channel];
   const done = stage === lastStage;
+  const counterCase = story.counterCase;
   const StageIcon = stage === 0 ? channel.icon : stage === 1 ? ScanText : story.tone === 'urgent' ? CircleAlert : ListChecks;
 
   useEffect(() => {
+    if (!active) {
+      setPlaying(false);
+      return;
+    }
     if (!playing || done) return;
     const timer = window.setTimeout(() => {
       setStage(stage + 1);
       if (stage + 1 === lastStage) setPlaying(false);
     }, 3100);
     return () => window.clearTimeout(timer);
-  }, [playing, stage, done]);
+  }, [active, playing, stage, done]);
+
+  function showPhoneContent() {
+    phoneContent.current?.focus({ preventScroll: true });
+    phoneContent.current?.scrollIntoView({ block: 'nearest' });
+  }
 
   function selectStory(id: string, focusContent = false) {
     if (focusContent) phoneContent.current?.focus({ preventScroll: true });
@@ -79,8 +89,8 @@ export default function PatientShowcase({ lang, onLanguageChange, onPharmacy }: 
   return (
     <div className="patient-showcase">
       <section className="patient-stories" aria-labelledby="patient-title">
-        <h1 id="patient-title">{copy('What should happen next?', 'এখন কী করা উচিত?')[lang]}</h1>
-        <p>{copy('Follow a patient story to see what OshudhSathi picks up and how it shows the next step.', 'ওষুধসাথী কোন তথ্য তুলে ধরে এবং কীভাবে পরের করণীয় দেখায়, একটি গল্পে দেখুন।')[lang]}</p>
+        <h1 id="patient-title">{copy('From patient report to next step', 'রোগীর কথা থেকে পরের করণীয়')[lang]}</h1>
+        <p>{copy('Start on the phone or choose a story below. See what OshudhSathi picks up and what happens next.', 'ফোন থেকে শুরু করুন বা নিচে একটি গল্প বেছে নিন। ওষুধসাথী কোন তথ্য তুলে ধরে ও এরপর কী হয়, দেখুন।')[lang]}</p>
         <h2 className="patient-story-label" id="patient-story-label">{copy('Choose a patient story', 'একটি গল্প বেছে নিন')[lang]}</h2>
         <ul className="patient-story-list" aria-labelledby="patient-story-label">
           {patientStories.map((item) => (
@@ -142,9 +152,11 @@ export default function PatientShowcase({ lang, onLanguageChange, onPharmacy }: 
                   {playing ? <Pause size={17} aria-hidden="true" /> : done ? <RotateCcw size={17} aria-hidden="true" /> : <Play size={17} aria-hidden="true" />}
                   {(playing ? copy('Pause', 'থামান') : done ? copy('Replay', 'আবার দেখুন') : stage > 0 ? copy('Resume', 'চালিয়ে যান') : copy('Play story', 'গল্প চালান'))[lang]}
                 </button>
-                {done ? <button type="button" className="button button--outline" onClick={() => onPharmacy(story.counterCase)}>
-                  {copy('Pharmacy counter', 'ফার্মেসির কাউন্টার')[lang]}<ArrowRight size={16} aria-hidden="true" />
-                </button> : <button type="button" className="button button--outline" onClick={() => selectStage(stage + 1)}>
+                {done ? (counterCase ? <button type="button" className="button button--outline" onClick={() => onPharmacy(counterCase, story.counterFollowUp ?? false)}>
+                  {(story.channel === 'offline' ? copy('Open manual checklist', 'বিপদচিহ্নের তালিকা খুলুন') : copy('Continue in pharmacy triage', 'ফার্মেসিতে কেসটি যাচাই করুন'))[lang]}<ArrowRight size={16} aria-hidden="true" />
+                </button> : <button type="button" className="button button--outline" onClick={() => selectTab('home', true)}>
+                  {copy('Back to phone home', 'ফোনের হোমে ফিরুন')[lang]}
+                </button>) : <button type="button" className="button button--outline" onClick={() => selectStage(stage + 1)}>
                   {copy('Next step', 'পরের ধাপ')[lang]}<ChevronRight size={16} aria-hidden="true" />
                 </button>}
               </div>
@@ -165,7 +177,10 @@ export default function PatientShowcase({ lang, onLanguageChange, onPharmacy }: 
         <ol>
           {stages.map(({ icon: Icon, title, detail }, index) => (
             <li key={title.en} data-complete={showingStory && index < stage}>
-              <button type="button" aria-current={showingStory && index === stage ? 'step' : undefined} onClick={() => selectStage(index)}>
+              <button type="button" aria-current={showingStory && index === stage ? 'step' : undefined} onClick={() => {
+                selectStage(index);
+                showPhoneContent();
+              }}>
                 <span className="patient-stage-icon">{showingStory && index < stage ? <Check size={17} aria-hidden="true" /> : <Icon size={17} aria-hidden="true" />}</span>
                 <span><strong>{title[lang]}</strong><span>{detail[lang]}</span></span>
               </button>

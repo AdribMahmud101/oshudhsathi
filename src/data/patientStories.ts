@@ -13,12 +13,13 @@ type PatientStory = {
   result: BilingualText;
   tone: Tone;
   counterCase?: CaseId;
+  counterFollowUp?: boolean;
 };
 
 export const patientStories: readonly PatientStory[] = [
   {
-    id: 'karim', channel: 'voice', tone: 'urgent', counterCase: 'cold',
-    title: copy('An antibiotic request changes', 'অ্যান্টিবায়োটিক চাওয়ার পর নতুন লক্ষণ'),
+    id: 'karim', channel: 'voice', tone: 'urgent', counterCase: 'cold', counterFollowUp: true,
+    title: copy('A cold with new breathing difficulty', 'সর্দির সঙ্গে নতুন শ্বাসকষ্ট'),
     source: copy('“Can I take an antibiotic for my cold? I’m also having trouble breathing now.”', '“সর্দির জন্য অ্যান্টিবায়োটিক খেতে পারি? এখন শ্বাস নিতেও কষ্ট হচ্ছে।”'),
     evidence: copy('Cold symptoms · new difficulty breathing', 'সর্দির লক্ষণ · নতুন করে শ্বাসকষ্ট'),
     safeguard: copy('The model surfaces the new symptom. The safety rule can send the case for urgent assessment.', 'মডেল নতুন লক্ষণটি তুলে ধরে। নিরাপত্তা নিয়ম অনুযায়ী জরুরি চিকিৎসা মূল্যায়নের পথ দেখানো হয়।'),
@@ -65,12 +66,12 @@ export const patientStories: readonly PatientStory[] = [
     result: copy('Clarify the breathing symptom', 'শ্বাসকষ্ট হচ্ছে কি না নিশ্চিত করুন'),
   },
   {
-    id: 'offline', channel: 'offline', tone: 'neutral',
+    id: 'offline', channel: 'offline', tone: 'neutral', counterCase: 'cold',
     title: copy('No signal at the counter', 'কাউন্টারে নেটওয়ার্ক নেই'),
     source: copy('The connection drops before speech can be transcribed.', 'কথা থেকে লেখা বের করার আগেই সংযোগ বিচ্ছিন্ন হয়।'),
     evidence: copy('Voice transcription unavailable', 'কথা থেকে লেখা বের করা যাচ্ছে না'),
     safeguard: copy('The proposed offline path keeps the manual danger-sign checklist available.', 'অফলাইন অবস্থায় হাতে পূরণ করার বিপদচিহ্নের তালিকা ব্যবহারের সুযোগ থাকে।'),
-    result: copy('Open the manual checklist', 'বিপদচিহ্নের তালিকা খুলুন'),
+    result: copy('Continue with the manual checklist', 'বিপদচিহ্নের তালিকা দিয়ে যাচাই করুন'),
   },
   {
     id: 'tampered', channel: 'photo', tone: 'review',

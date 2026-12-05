@@ -33,7 +33,7 @@ export default function RolePicker({ lang, onGeneral, onPharmacy, onScreening }:
       </div>
       <button type="button" className="role-reader" onClick={onScreening}>
         <img src={readerImage} width={1060} height={845} alt="" />
-        <span><strong>{copy('Optical pill reader', 'অপটিক্যাল ট্যাবলেট রিডার')[lang]}</strong><span>{copy('Compare two samples in 3D', 'থ্রিডিতে দুটি নমুনা তুলনা করুন')[lang]}</span></span>
+        <span><strong>{copy('Optical pill reader', 'অপটিক্যাল ট্যাবলেট রিডার')[lang]}</strong><span>{copy('Explore the 3D reader and compare recordings', 'থ্রিডি রিডার দেখুন ও রেকর্ডিং তুলনা করুন')[lang]}</span></span>
         <ArrowUpRight size={19} aria-hidden="true" />
       </button>
     </section>

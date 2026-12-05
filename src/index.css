@@ -98,6 +98,7 @@ summary::-webkit-details-marker { display: none; }
 .button--decision:hover:not([aria-disabled="true"]) { filter: brightness(.92); }
 .button--decision[aria-disabled="true"] { cursor: default; }
 .decision :focus-visible { outline-color: var(--panel-contrast); }
+.decision .decision-review { display: flex; width: fit-content; color: inherit; }
 .button--outline { border: 1px solid #a6b3a6; background: var(--white); color: var(--forest); }
 .button--outline:hover, .button--outline[aria-pressed="true"] { background: var(--mint); }
 .text-button { color: var(--forest); display: inline-flex; min-height: 42px; align-items: center; gap: 5px; font-size: .86rem; font-weight: 700; text-align: left; }
@@ -280,6 +281,7 @@ summary::-webkit-details-marker { display: none; }
 .ledger ul { margin-top: 8px; list-style: none; }
 .ledger li { display: flex; align-items: center; justify-content: space-between; gap: 14px; border-bottom: 1px solid var(--line); min-height: 56px; padding-block: 9px; }
 .ledger li small { display: block; color: var(--muted); }
+.ledger-sample svg { flex: none; }
 .outcome-text { text-align: right; font-size: .9rem; }
 .outcome-text--green { color: var(--forest); }
 .outcome-text--amber { color: #744c13; }

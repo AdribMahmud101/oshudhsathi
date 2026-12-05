@@ -15,6 +15,7 @@ interface Props {
   initialFollowUp: boolean;
   reviews: CaseReview[];
   onReview: (review: CaseReview) => void;
+  onSessionReview: () => void;
   onScreening?: () => void;
 }
 
@@ -39,7 +40,7 @@ function ScreeningNextStep({ lang, onScreening }: { lang: Lang; onScreening: () 
   );
 }
 
-export default function TriageWorkbench({ lang, initialCaseId, initialFollowUp, reviews, onReview, onScreening }: Props) {
+export default function TriageWorkbench({ lang, initialCaseId, initialFollowUp, reviews, onReview, onSessionReview, onScreening }: Props) {
   const [caseId, setCaseId] = useState(initialCaseId);
   const [hasFollowUp, setHasFollowUp] = useState(initialFollowUp);
   const [extraSigns, setExtraSigns] = useState<number[]>([]);
@@ -134,10 +135,13 @@ export default function TriageWorkbench({ lang, initialCaseId, initialFollowUp, 
               {recorded && <Check size={16} aria-hidden="true" />}
               {recorded ? copy('Decision recorded', 'সিদ্ধান্ত নথিভুক্ত হয়েছে')[lang] : copy('Record decision', 'সিদ্ধান্ত নথিভুক্ত করুন')[lang]}
             </button>
+            {recorded && <button type="button" className="text-button decision-review" onClick={onSessionReview}>
+              {copy('Open session review', 'সেশনের পর্যালোচনা দেখুন')[lang]}<ArrowUpRight size={16} aria-hidden="true" />
+            </button>}
           </section>
           {onScreening && <div className="triage-next">
             <ScreeningNextStep lang={lang} onScreening={onScreening} />
-            <p>{copy('Compare a separate tablet sample against a reference.', 'একটি আলাদা ট্যাবলেট নমুনার সঙ্গে রেফারেন্সের তুলনা করুন।')[lang]}</p>
+            <p>{copy('Separate from this case, compare a tablet sample’s breakdown with a reference.', 'এই কেসের বাইরে, একটি ট্যাবলেট নমুনার ভাঙার ধরন রেফারেন্সের সঙ্গে তুলনা করুন।')[lang]}</p>
           </div>}
         </div>
       </div>

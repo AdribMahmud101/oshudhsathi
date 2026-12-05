@@ -19,15 +19,22 @@ const views = [
 
 type View = 'home' | 'patient' | typeof views[number]['id'];
 
+function currentView(): View {
+  const value = new URLSearchParams(window.location.search).get('view');
+  return value === 'patient' ? value : views.find(({ id }) => id === value)?.id ?? 'home';
+}
+
 export default function App() {
   const [lang, setLang] = useState<Lang>('bn');
-  const [view, setView] = useState<View>('home');
+  const [view, setView] = useState(currentView);
   const [caseVisit, setCaseVisit] = useState<{ id: CaseId; count: number; hasFollowUp: boolean }>({
     id: 'cold', count: 0, hasFollowUp: false,
   });
   const [reviews, setReviews] = useState<CaseReview[]>([]);
   const [flagged, setFlagged] = useState<PillSampleId[]>([]);
   const [screeningSample, setScreeningSample] = useState<PillSampleId>('ok');
+  const [screeningVisit, setScreeningVisit] = useState(0);
+  const [screeningOpened, setScreeningOpened] = useState(view === 'screening');
   const main = useRef<HTMLElement>(null);
   const pharmacy = view !== 'home' && view !== 'patient';
 
@@ -35,11 +42,30 @@ export default function App() {
     document.documentElement.lang = lang;
   }, [lang]);
 
-  function changeView(next: View) {
-    if (next === view) return;
+  useEffect(() => {
+    function onBackOrForward() {
+      const next = currentView();
+      if (next !== view) showView(next);
+    }
+    window.addEventListener('popstate', onBackOrForward);
+    return () => window.removeEventListener('popstate', onBackOrForward);
+  }, [view]);
+
+  function showView(next: View) {
     setView(next);
+    if (next === 'screening') setScreeningOpened(true);
     main.current?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
+  }
+
+  function changeView(next: View) {
+    if (next === view) return;
+    const url = new URL(window.location.href);
+    if (next === 'home') url.searchParams.delete('view');
+    else url.searchParams.set('view', next);
+    url.hash = '';
+    window.history.pushState(null, '', url);
+    showView(next);
   }
 
   function openCounterCase(id: CaseId, hasFollowUp: boolean) {
@@ -52,7 +78,10 @@ export default function App() {
   }
 
   function openScreening(sample: PillSampleId) {
-    setScreeningSample(sample);
+    if (sample !== screeningSample) {
+      setScreeningSample(sample);
+      setScreeningVisit((previous) => previous + 1);
+    }
     changeView('screening');
   }
 
@@ -69,11 +98,7 @@ export default function App() {
           </button>
           {pharmacy && <nav aria-label={copy('Pharmacy workspace', 'ফার্মেসির কাজের বিভাগ')[lang]} className="main-nav">
             {views.map(({ id, label, icon: Icon }) => (
-              <button type="button" key={id} aria-current={id === view ? 'page' : undefined} onClick={() => {
-                if (id === view) return;
-                if (id === 'screening') openScreening('ok');
-                else changeView(id);
-              }}>
+              <button type="button" key={id} aria-current={id === view ? 'page' : undefined} onClick={() => changeView(id)}>
                 <Icon size={17} aria-hidden="true" />{label[lang]}
               </button>
             ))}
@@ -92,19 +117,20 @@ export default function App() {
       </header>
       <main className={`shell workspace${view === 'counter' ? ' workspace--home' : ''}`} id="main" ref={main} tabIndex={-1}>
         {view === 'home' && <RolePicker lang={lang} onGeneral={() => changeView('patient')} onPharmacy={() => changeView('counter')} onScreening={() => openScreening('ok')} />}
-        {view === 'patient' && <PatientShowcase lang={lang} onLanguageChange={setLang} onPharmacy={(caseId) => {
-          if (caseId) openCounterCase(caseId, caseId === 'cold');
-          else changeView('counter');
-        }} />}
-        {view === 'counter' && <CounterIntroduction lang={lang} onCase={openCounterCase} onScreening={() => openScreening('ok')} />}
+        <div hidden={view !== 'patient'}><PatientShowcase active={view === 'patient'} lang={lang} onLanguageChange={setLang} onPharmacy={openCounterCase} /></div>
+        <div hidden={view !== 'counter'}><CounterIntroduction lang={lang} onCase={openCounterCase} onScreening={() => openScreening('ok')} /></div>
         <div hidden={view !== 'triage'}><TriageWorkbench key={caseVisit.count} lang={lang} initialCaseId={caseVisit.id} initialFollowUp={caseVisit.hasFollowUp} reviews={reviews}
+          onSessionReview={() => changeView('review')}
           onScreening={view === 'triage' ? () => openScreening('bad') : undefined} onReview={(review) => {
           setReviews((previous) => [...previous.filter((item) => item.id !== review.id), review]);
         }} /></div>
-        {view === 'screening' && <Suspense fallback={<p role="status">{copy('Opening pill screening…', 'ট্যাবলেট যাচাই খুলছে…')[lang]}</p>}>
-          <PillScreenerView lang={lang} initialSample={screeningSample} flagged={flagged} onFlag={toggleFlag} onReview={() => changeView('review')} />
-        </Suspense>}
-        {view === 'review' && <PartnerDashboard lang={lang} reviews={reviews} flagged={flagged} onUnflag={toggleFlag} onTriage={() => changeView('triage')} onScreening={() => openScreening('ok')} />}
+        {screeningOpened && <div hidden={view !== 'screening'}>
+          <Suspense fallback={<p role="status">{copy('Opening pill screening…', 'ট্যাবলেট যাচাই খুলছে…')[lang]}</p>}>
+            <PillScreenerView active={view === 'screening'} key={screeningVisit} lang={lang} sample={screeningSample} onSample={setScreeningSample}
+              flagged={flagged} onFlag={toggleFlag} onReview={() => changeView('review')} />
+          </Suspense>
+        </div>}
+        {view === 'review' && <PartnerDashboard lang={lang} reviews={reviews} flagged={flagged} onUnflag={toggleFlag} onTriage={() => changeView('triage')} onScreening={() => changeView('screening')} onSample={openScreening} />}
       </main>
       <footer className="shell site-footer">
         <span>Aethermind 2026 · {copy('Round 1', 'প্রথম পর্ব')[lang]}</span>
