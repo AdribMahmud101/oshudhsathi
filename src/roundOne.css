@@ -105,18 +105,16 @@
 .patient-story-list button:hover { background: var(--white); }
 .patient-story-list [aria-pressed="true"] { border-color: #a1b69f; background: var(--mint); color: var(--forest); }
 .patient-story-select { display: none; }
-.patient-phone { width: min(100%, 380px); justify-self: center; padding: 8px; border: 1px solid #344e40; border-radius: 36px; background: #14221c; box-shadow: 0 15px 32px -20px #203e30aa; }
+.patient-phone { width: min(100%, 362px); justify-self: center; border: 3px solid #344e40; border-radius: 28px; box-shadow: 0 6px 14px -9px #203e3066; }
 .patient-phone-display {
   --phone-padding: 15px;
   display: flex;
   flex-direction: column;
-  min-height: 545px;
-  padding: 8px var(--phone-padding) 0;
-  border-radius: 28px;
+  min-height: 520px;
+  padding: 15px var(--phone-padding) 0;
+  border-radius: 25px;
   background: var(--paper);
 }
-.patient-phone-hardware { display: grid; place-items: center; padding-bottom: 9px; }
-.patient-phone-hardware span { width: 76px; height: 19px; border-radius: 20px; background: #0b1510; }
 .patient-phone-brand { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 9px; padding: 0 1px 13px; color: var(--forest); }
 .patient-phone-brand strong { font-family: "Hind Siliguri", sans-serif; font-size: 1.17rem; }
 .patient-phone-brand > span { color: var(--muted); font-size: .78rem; }
@@ -167,7 +165,7 @@
   margin: 14px calc(-1 * var(--phone-padding)) 0;
   padding: 5px 8px 7px;
   border-top: 1px solid var(--line);
-  border-radius: 0 0 28px 28px;
+  border-radius: 0 0 25px 25px;
   background: var(--white);
 }
 .patient-phone-dock button { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 44px; border-radius: 9px; color: var(--muted); font-size: .72rem; line-height: 1.22; }
@@ -259,7 +257,9 @@
   .role-icon svg { width: 22px; }
   .role-action { padding-top: 4px; }
   .patient-showcase { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
-  .patient-phone { grid-area: auto; }
+  .patient-phone { grid-area: auto; width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+  .patient-phone-display { --phone-padding: 0px; min-height: auto; padding-top: 0; border-radius: 0; background: transparent; }
+  .patient-phone-dock { border-radius: 0; background: transparent; }
   .patient-screen { min-height: 211px; }
   .patient-pipeline { grid-column: auto; }
 }
@@ -271,5 +271,4 @@
   .header-controls .role-switch { white-space: normal; padding-inline: 7px; text-align: center; }
   .header-controls .role-switch svg, .header-inner .main-nav svg { display: none; }
   .header-controls .language button { padding-inline: 7px; }
-  .patient-phone-display { --phone-padding: 12px; }
 }

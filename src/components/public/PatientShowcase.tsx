@@ -112,7 +112,6 @@ export default function PatientShowcase({ active, lang, onLanguageChange, onPhar
 
       <section className="patient-phone" aria-label={copy('Patient screen', 'রোগীর পর্দা')[lang]}>
         <div className="patient-phone-display">
-          <div className="patient-phone-hardware" aria-hidden="true"><span /></div>
           <div className="patient-phone-brand"><strong lang="bn">ওষুধসাথী</strong>{showingStory && <span>{copy('Patient story', 'রোগীর গল্প')[lang]}</span>}</div>
           <div ref={phoneContent} tabIndex={-1} className="patient-phone-content">
             {phoneView === 'home' && <PatientPhoneHome lang={lang} onStory={(id) => selectStory(id, true)} onReminders={() => selectTab('reminders', true)} />}
