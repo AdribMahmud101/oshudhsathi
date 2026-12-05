@@ -92,7 +92,7 @@ export default function App() {
       </header>
       <main className={`shell workspace${view === 'counter' ? ' workspace--home' : ''}`} id="main" ref={main} tabIndex={-1}>
         {view === 'home' && <RolePicker lang={lang} onGeneral={() => changeView('patient')} onPharmacy={() => changeView('counter')} onScreening={() => openScreening('ok')} />}
-        {view === 'patient' && <PatientShowcase lang={lang} onPharmacy={(caseId) => {
+        {view === 'patient' && <PatientShowcase lang={lang} onLanguageChange={setLang} onPharmacy={(caseId) => {
           if (caseId) openCounterCase(caseId, caseId === 'cold');
           else changeView('counter');
         }} />}

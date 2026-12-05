@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
-import { ArrowRight, AudioLines, Check, ChevronDown, ChevronRight, CircleAlert, FileText, ListChecks, Pause, Play, RotateCcw, ScanText, ShieldCheck, WifiOff } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, AudioLines, CalendarClock, Check, ChevronDown, ChevronRight, CircleAlert, FileText, Home, ListChecks, Pause, Pill, Play, RotateCcw, ScanText, Settings, ShieldCheck, WifiOff } from 'lucide-react';
 import { patientStories } from '../../data/patientStories';
 import { copy, type CaseId, type Lang } from '../../data/triageCases';
+import PatientPhoneHome from './PatientPhoneHome';
 
 const channels = {
   voice: { icon: AudioLines, label: copy('Voice report', 'কণ্ঠে বলা সমস্যা') },
@@ -18,11 +19,25 @@ const stages = [
 ];
 const lastStage = stages.length - 1;
 
-export default function PatientShowcase({ lang, onPharmacy }: { lang: Lang; onPharmacy: (caseId?: CaseId) => void }) {
-  const [storyIndex, setStoryIndex] = useState(0);
+const phoneTabs = [
+  { id: 'home', icon: Home, label: copy('Home', 'হোম') },
+  { id: 'medicine', icon: Pill, label: copy('Medicine', 'ওষুধ') },
+  { id: 'reminders', icon: CalendarClock, label: copy('Reminders', 'সময়সূচি') },
+  { id: 'settings', icon: Settings, label: copy('Settings', 'সেটিংস') },
+] as const;
+
+type PhoneTab = typeof phoneTabs[number]['id'];
+type PhoneView = Exclude<PhoneTab, 'medicine'> | 'story';
+type Props = { lang: Lang; onLanguageChange: (lang: Lang) => void; onPharmacy: (caseId?: CaseId) => void };
+
+export default function PatientShowcase({ lang, onLanguageChange, onPharmacy }: Props) {
+  const [phoneView, setPhoneView] = useState<PhoneView>('home');
+  const [storyId, setStoryId] = useState(patientStories[0].id);
   const [stage, setStage] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const story = patientStories[storyIndex];
+  const phoneContent = useRef<HTMLDivElement>(null);
+  const story = patientStories.find((item) => item.id === storyId) ?? patientStories[0];
+  const showingStory = phoneView === 'story';
   const channel = channels[story.channel];
   const done = stage === lastStage;
   const StageIcon = stage === 0 ? channel.icon : stage === 1 ? ScanText : story.tone === 'urgent' ? CircleAlert : ListChecks;
@@ -36,14 +51,28 @@ export default function PatientShowcase({ lang, onPharmacy }: { lang: Lang; onPh
     return () => window.clearTimeout(timer);
   }, [playing, stage, done]);
 
-  function selectStory(index: number) {
-    setStoryIndex(index);
+  function selectStory(id: string, focusContent = false) {
+    if (focusContent) phoneContent.current?.focus({ preventScroll: true });
+    setPhoneView('story');
+    setStoryId(id);
     setStage(0);
     setPlaying(false);
   }
 
   function selectStage(index: number) {
+    setPhoneView('story');
     setStage(index);
+    setPlaying(false);
+  }
+
+  function selectTab(tab: PhoneTab, focusContent = false) {
+    if (tab === 'medicine') {
+      selectStory('explain', focusContent);
+      return;
+    }
+    if (focusContent) phoneContent.current?.focus({ preventScroll: true });
+    setPhoneView(tab);
+    setStage(0);
     setPlaying(false);
   }
 
@@ -54,17 +83,18 @@ export default function PatientShowcase({ lang, onPharmacy }: { lang: Lang; onPh
         <p>{copy('Follow a patient story to see what OshudhSathi picks up and how it shows the next step.', 'ওষুধসাথী কোন তথ্য তুলে ধরে এবং কীভাবে পরের করণীয় দেখায়, একটি গল্পে দেখুন।')[lang]}</p>
         <h2 className="patient-story-label" id="patient-story-label">{copy('Choose a patient story', 'একটি গল্প বেছে নিন')[lang]}</h2>
         <ul className="patient-story-list" aria-labelledby="patient-story-label">
-          {patientStories.map((item, index) => (
+          {patientStories.map((item) => (
             <li key={item.id}>
-              <button type="button" aria-pressed={index === storyIndex} onClick={() => selectStory(index)}>
+              <button type="button" aria-pressed={showingStory && item.id === storyId} onClick={() => selectStory(item.id)}>
                 <span>{item.title[lang]}</span><ChevronRight size={16} aria-hidden="true" />
               </button>
             </li>
           ))}
         </ul>
         <div className="patient-story-select">
-          <select aria-labelledby="patient-story-label" value={storyIndex} onChange={(event) => selectStory(Number(event.target.value))}>
-            {patientStories.map((item, index) => <option key={item.id} value={index}>{item.title[lang]}</option>)}
+          <select aria-labelledby="patient-story-label" value={showingStory ? storyId : ''} onChange={(event) => selectStory(event.target.value)}>
+            <option value="" disabled>{copy('Select a story', 'একটি গল্প নির্বাচন করুন')[lang]}</option>
+            {patientStories.map((item) => <option key={item.id} value={item.id}>{item.title[lang]}</option>)}
           </select>
           <ChevronDown size={17} aria-hidden="true" />
         </div>
@@ -72,31 +102,61 @@ export default function PatientShowcase({ lang, onPharmacy }: { lang: Lang; onPh
 
       <section className="patient-phone" aria-label={copy('Patient screen', 'রোগীর পর্দা')[lang]}>
         <div className="patient-phone-display">
-          <div className="patient-phone-brand"><strong lang="bn">ওষুধসাথী</strong><span>{copy('Patient story', 'রোগীর গল্প')[lang]}</span></div>
-          <div className="patient-live" aria-live="polite" aria-atomic="true">
-            <div key={`${story.id}-${stage}`} className="patient-screen" data-tone={done ? story.tone : undefined}>
-              <span className="patient-screen-icon"><StageIcon size={28} aria-hidden="true" /></span>
-              <span className="patient-screen-label">{(stage === 0 ? channel.label : stage === 1 ? copy('Evidence found', 'পাওয়া তথ্য') : copy('Next step', 'পরের করণীয়'))[lang]}</span>
-              {done ? <>
-                <h2>{story.result[lang]}</h2>
-                <p>{story.safeguard[lang]}</p>
-              </> : <p className="patient-screen-message">{(stage === 0 ? story.source : story.evidence)[lang]}</p>}
-            </div>
+          <div className="patient-phone-hardware" aria-hidden="true"><span /></div>
+          <div className="patient-phone-brand"><strong lang="bn">ওষুধসাথী</strong>{showingStory && <span>{copy('Patient story', 'রোগীর গল্প')[lang]}</span>}</div>
+          <div ref={phoneContent} tabIndex={-1} className="patient-phone-content">
+            {phoneView === 'home' && <PatientPhoneHome lang={lang} onStory={(id) => selectStory(id, true)} onReminders={() => selectTab('reminders', true)} />}
+            {phoneView === 'reminders' && <div className="patient-phone-panel">
+              <h2>{copy('My medicine times', 'আমার ওষুধের সময়')[lang]}</h2>
+              <div className="patient-phone-example">
+                <CalendarClock size={20} aria-hidden="true" />
+                <span>
+                  <strong>{copy('Example reminder', 'সময়সূচির উদাহরণ')[lang]}</strong>
+                  <small>{copy('8:00 AM · Check your prescription', 'সকাল ৮টা · ব্যবস্থাপত্র দেখে নিন')[lang]}</small>
+                </span>
+              </div>
+            </div>}
+            {phoneView === 'settings' && <div className="patient-phone-panel">
+              <h2>{copy('Settings', 'সেটিংস')[lang]}</h2>
+              <div className="patient-phone-languages" role="group" aria-label={copy('Phone language', 'ফোনের ভাষা')[lang]}>
+                <button type="button" lang="bn" aria-pressed={lang === 'bn'} onClick={() => onLanguageChange('bn')}>বাংলা</button>
+                <button type="button" lang="en" aria-pressed={lang === 'en'} onClick={() => onLanguageChange('en')}>English</button>
+              </div>
+            </div>}
+            {showingStory && <>
+              <div className="patient-live" aria-live="polite" aria-atomic="true">
+                <div key={`${story.id}-${stage}`} className="patient-screen" data-tone={done ? story.tone : undefined}>
+                  <span className="patient-screen-icon"><StageIcon size={28} aria-hidden="true" /></span>
+                  <span className="patient-screen-label">{(stage === 0 ? channel.label : stage === 1 ? copy('Evidence found', 'পাওয়া তথ্য') : copy('Next step', 'পরের করণীয়'))[lang]}</span>
+                  {done ? <>
+                    <h2>{story.result[lang]}</h2>
+                    <p>{story.safeguard[lang]}</p>
+                  </> : <p className="patient-screen-message">{(stage === 0 ? story.source : story.evidence)[lang]}</p>}
+                </div>
+              </div>
+              <div className="patient-player">
+                <button type="button" className="button patient-play" onClick={() => {
+                  if (done) setStage(0);
+                  setPlaying(!playing);
+                }}>
+                  {playing ? <Pause size={17} aria-hidden="true" /> : done ? <RotateCcw size={17} aria-hidden="true" /> : <Play size={17} aria-hidden="true" />}
+                  {(playing ? copy('Pause', 'থামান') : done ? copy('Replay', 'আবার দেখুন') : stage > 0 ? copy('Resume', 'চালিয়ে যান') : copy('Play story', 'গল্প চালান'))[lang]}
+                </button>
+                {done ? <button type="button" className="button button--outline" onClick={() => onPharmacy(story.counterCase)}>
+                  {copy('Pharmacy counter', 'ফার্মেসির কাউন্টার')[lang]}<ArrowRight size={16} aria-hidden="true" />
+                </button> : <button type="button" className="button button--outline" onClick={() => selectStage(stage + 1)}>
+                  {copy('Next step', 'পরের ধাপ')[lang]}<ChevronRight size={16} aria-hidden="true" />
+                </button>}
+              </div>
+            </>}
           </div>
-          <div className="patient-player">
-            <button type="button" className="button patient-play" onClick={() => {
-              if (done) setStage(0);
-              setPlaying(!playing);
-            }}>
-              {playing ? <Pause size={17} aria-hidden="true" /> : done ? <RotateCcw size={17} aria-hidden="true" /> : <Play size={17} aria-hidden="true" />}
-              {(playing ? copy('Pause', 'থামান') : done ? copy('Replay', 'আবার দেখুন') : stage > 0 ? copy('Resume', 'চালিয়ে যান') : copy('Play story', 'গল্প চালান'))[lang]}
-            </button>
-            {done ? <button type="button" className="button button--outline" onClick={() => onPharmacy(story.counterCase)}>
-              {copy('Pharmacy counter', 'ফার্মেসির কাউন্টার')[lang]}<ArrowRight size={16} aria-hidden="true" />
-            </button> : <button type="button" className="button button--outline" onClick={() => selectStage(stage + 1)}>
-              {copy('Next step', 'পরের ধাপ')[lang]}<ChevronRight size={16} aria-hidden="true" />
-            </button>}
-          </div>
+          <nav className="patient-phone-dock" aria-label={copy('Phone navigation', 'ফোনের মেনু')[lang]}>
+            {phoneTabs.map(({ id, icon: Icon, label }) => (
+              <button type="button" key={id} aria-current={phoneView === id || (id === 'medicine' && showingStory && story.channel === 'lookup') ? 'page' : undefined} onClick={() => selectTab(id)}>
+                <span><Icon size={19} aria-hidden="true" /></span>{label[lang]}
+              </button>
+            ))}
+          </nav>
         </div>
       </section>
 
@@ -104,9 +164,9 @@ export default function PatientShowcase({ lang, onPharmacy }: { lang: Lang; onPh
         <h2 id="patient-pipeline-title">{copy('How the proposed system works', 'প্রস্তাবিত সিস্টেম যেভাবে কাজ করবে')[lang]}</h2>
         <ol>
           {stages.map(({ icon: Icon, title, detail }, index) => (
-            <li key={title.en} data-complete={index < stage}>
-              <button type="button" aria-current={index === stage ? 'step' : undefined} onClick={() => selectStage(index)}>
-                <span className="patient-stage-icon">{index < stage ? <Check size={17} aria-hidden="true" /> : <Icon size={17} aria-hidden="true" />}</span>
+            <li key={title.en} data-complete={showingStory && index < stage}>
+              <button type="button" aria-current={showingStory && index === stage ? 'step' : undefined} onClick={() => selectStage(index)}>
+                <span className="patient-stage-icon">{showingStory && index < stage ? <Check size={17} aria-hidden="true" /> : <Icon size={17} aria-hidden="true" />}</span>
                 <span><strong>{title[lang]}</strong><span>{detail[lang]}</span></span>
               </button>
             </li>
