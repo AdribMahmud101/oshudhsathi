@@ -5,6 +5,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import readerImage from '../../assets/optical-reader.webp';
 import {
   GROVER_BAD,
   GROVER_OK,
@@ -541,18 +542,13 @@ export function PillHardwareCanvas({
 
   if (webglError) {
     return (
-      <div className="w-full h-full flex items-center justify-center p-6 text-center bg-[#D5E1DE]">
-        <div className="max-w-sm space-y-2">
-          <p className="text-sm font-bold text-[#0F1F1C]">
-            {lang === 'bn' ? '৩ডি ভিউপোর্ট চালু করা যায়নি' : '3D view unavailable'}
-          </p>
-          <p className="text-xs text-[#526661]">
-            {lang === 'bn'
-              ? 'রেকর্ড করা প্রোফাইলগুলো দেখা যাবে।'
-              : 'You can still explore the recorded profiles.'}
-          </p>
-        </div>
-      </div>
+      <figure className="relative w-full h-full bg-[#D5E1DE]">
+        <img className="w-full h-full object-contain" src={readerImage} width={1060} height={845}
+          alt={lang === 'bn' ? 'অপটিক্যাল রিডারের মডেল' : 'Model of the optical reader'} />
+        <figcaption className="absolute inset-x-0 bottom-0 px-3 py-2 text-center text-xs font-semibold text-[#0F1F1C] bg-[#D5E1DE]">
+          {lang === 'bn' ? 'এই ব্রাউজারে থ্রিডি ভিউ পাওয়া যাচ্ছে না।' : '3D view unavailable in this browser.'}
+        </figcaption>
+      </figure>
     );
   }
 

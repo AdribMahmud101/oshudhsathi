@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { Cross, FlaskConical, ListChecks, NotebookText } from 'lucide-react';
+import { Cross, FlaskConical, HeartPulse, ListChecks, NotebookText, Store } from 'lucide-react';
 import CounterIntroduction from './components/home/CounterIntroduction';
+import RolePicker from './components/home/RolePicker';
+import PatientShowcase from './components/public/PatientShowcase';
 import TriageWorkbench, { type CaseReview } from './components/triage/TriageWorkbench';
 import PartnerDashboard from './components/impact/PartnerDashboard';
 import { type PillSampleId } from './data/groverDataset';
@@ -9,15 +11,16 @@ import { copy, type CaseId, type Lang } from './data/triageCases';
 const PillScreenerView = lazy(() => import('./components/hardware/PillScreenerView'));
 
 const views = [
+  { id: 'counter', label: copy('Counter', 'কাউন্টার'), icon: Store },
   { id: 'triage', label: copy('Triage', 'প্রাথমিক বাছাই'), icon: ListChecks },
   { id: 'screening', label: copy('Pill screening', 'ট্যাবলেট যাচাই'), icon: FlaskConical },
   { id: 'review', label: copy('Review', 'পর্যালোচনা'), icon: NotebookText },
 ] as const;
 
-type View = 'home' | typeof views[number]['id'];
+type View = 'home' | 'patient' | typeof views[number]['id'];
 
 export default function App() {
-  const [lang, setLang] = useState<Lang>('en');
+  const [lang, setLang] = useState<Lang>('bn');
   const [view, setView] = useState<View>('home');
   const [caseVisit, setCaseVisit] = useState<{ id: CaseId; count: number; hasFollowUp: boolean }>({
     id: 'cold', count: 0, hasFollowUp: false,
@@ -26,6 +29,7 @@ export default function App() {
   const [flagged, setFlagged] = useState<PillSampleId[]>([]);
   const [screeningSample, setScreeningSample] = useState<PillSampleId>('ok');
   const main = useRef<HTMLElement>(null);
+  const pharmacy = view !== 'home' && view !== 'patient';
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -56,14 +60,14 @@ export default function App() {
     <>
       <a className="skip-link" href="#main">{copy('Skip to content', 'মূল অংশে যান')[lang]}</a>
       <header className="site-header">
-        <div className="shell header-inner">
+        <div className="shell header-inner" data-pharmacy={pharmacy}>
           <button className="brand" type="button" onClick={() => changeView('home')}
             aria-current={view === 'home' ? 'page' : undefined}
             aria-label={copy('OshudhSathi home', 'ওষুধসাথীর প্রথম পাতা')[lang]}>
             <span className="brand-mark"><Cross size={22} strokeWidth={2.2} aria-hidden="true" /></span>
             <span className="brand-name"><span lang="bn">ওষুধসাথী</span><small>OshudhSathi</small></span>
           </button>
-          <nav aria-label={copy('Workspace', 'কাজের বিভাগ')[lang]} className="main-nav">
+          {pharmacy && <nav aria-label={copy('Pharmacy workspace', 'ফার্মেসির কাজের বিভাগ')[lang]} className="main-nav">
             {views.map(({ id, label, icon: Icon }) => (
               <button type="button" key={id} aria-current={id === view ? 'page' : undefined} onClick={() => {
                 if (id === view) return;
@@ -73,15 +77,26 @@ export default function App() {
                 <Icon size={17} aria-hidden="true" />{label[lang]}
               </button>
             ))}
-          </nav>
-          <div className="language" role="group" aria-label={copy('Language', 'ভাষা')[lang]}>
-            <button type="button" lang="en" aria-pressed={lang === 'en'} onClick={() => setLang('en')}>EN</button>
-            <button type="button" lang="bn" aria-pressed={lang === 'bn'} onClick={() => setLang('bn')}>বাংলা</button>
+          </nav>}
+          <div className="header-controls">
+            {view !== 'home' && <button type="button" className="role-switch button button--outline" onClick={() => changeView(pharmacy ? 'patient' : 'counter')}>
+              {pharmacy ? <HeartPulse size={16} aria-hidden="true" /> : <Store size={16} aria-hidden="true" />}
+              {pharmacy ? copy('General user', 'সাধারণ')[lang] : copy('Pharmacy', 'ফার্মেসি')[lang]}
+            </button>}
+            <div className="language" role="group" aria-label={copy('Language', 'ভাষা')[lang]}>
+              <button type="button" lang="bn" aria-pressed={lang === 'bn'} onClick={() => setLang('bn')}>বাংলা</button>
+              <button type="button" lang="en" aria-pressed={lang === 'en'} onClick={() => setLang('en')}>EN</button>
+            </div>
           </div>
         </div>
       </header>
-      <main className={`shell workspace${view === 'home' ? ' workspace--home' : ''}`} id="main" ref={main} tabIndex={-1}>
-        {view === 'home' && <CounterIntroduction lang={lang} onCase={openCounterCase} onScreening={() => openScreening('ok')} />}
+      <main className={`shell workspace${view === 'counter' ? ' workspace--home' : ''}`} id="main" ref={main} tabIndex={-1}>
+        {view === 'home' && <RolePicker lang={lang} onGeneral={() => changeView('patient')} onPharmacy={() => changeView('counter')} onScreening={() => openScreening('ok')} />}
+        {view === 'patient' && <PatientShowcase lang={lang} onPharmacy={(caseId) => {
+          if (caseId) openCounterCase(caseId, caseId === 'cold');
+          else changeView('counter');
+        }} />}
+        {view === 'counter' && <CounterIntroduction lang={lang} onCase={openCounterCase} onScreening={() => openScreening('ok')} />}
         <div hidden={view !== 'triage'}><TriageWorkbench key={caseVisit.count} lang={lang} initialCaseId={caseVisit.id} initialFollowUp={caseVisit.hasFollowUp} reviews={reviews}
           onScreening={view === 'triage' ? () => openScreening('bad') : undefined} onReview={(review) => {
           setReviews((previous) => [...previous.filter((item) => item.id !== review.id), review]);

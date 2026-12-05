@@ -1,0 +1,210 @@
+.header-inner { grid-template-columns: auto minmax(0, 1fr) auto; }
+.header-inner[data-pharmacy="false"] { grid-template-columns: 1fr auto; }
+.header-controls { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.header-controls .role-switch { min-height: 42px; white-space: nowrap; padding-inline: 9px; font-size: .8rem; }
+.header-controls .role-switch svg { flex: none; }
+.header-inner .main-nav { justify-content: center; }
+.header-controls .language { flex: none; }
+
+.role-picker { max-width: 940px; margin: clamp(8px, 3vh, 34px) auto 0; text-align: center; }
+.role-picker h1, .patient-stories h1 {
+  color: var(--forest);
+  font: 500 clamp(3rem, 6.7vw, 5.8rem)/.98 "Newsreader", Georgia, serif;
+  letter-spacing: -.055em;
+  text-wrap: balance;
+}
+:root:lang(bn) .role-picker h1, :root:lang(bn) .patient-stories h1 {
+  font: 700 clamp(2.35rem, 5.5vw, 4.55rem)/1.13 "Hind Siliguri", sans-serif;
+  letter-spacing: 0;
+}
+.role-lede {
+  max-width: 58ch;
+  margin: 17px auto 0;
+  color: var(--muted);
+  font-size: clamp(1rem, 2vw, 1.18rem);
+  line-height: 1.53;
+  text-wrap: pretty;
+}
+.role-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 32px; }
+.role-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+  min-width: 0;
+  padding: clamp(17px, 3vw, 27px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--white);
+  color: var(--forest);
+  text-align: left;
+  transition: background-color .18s, border-color .18s;
+}
+.role-card:hover { border-color: #87a08a; background: #f1f5e9; }
+.role-card--patient { background: var(--forest); color: var(--white); border-color: var(--forest); }
+.role-card--patient:hover { background: #24533f; border-color: #24533f; }
+.role-card > strong { font-size: clamp(1.18rem, 2.6vw, 1.58rem); line-height: 1.2; }
+.role-card > strong + span { color: var(--muted); line-height: 1.45; text-wrap: pretty; }
+.role-card--patient > strong + span { color: #dbe9dc; }
+.role-card--patient:focus-visible { outline-offset: 5px; }
+.role-icon {
+  display: grid;
+  place-items: center;
+  width: 47px;
+  height: 47px;
+  margin-bottom: 3px;
+  border-radius: 12px;
+  background: var(--mint);
+  color: var(--forest);
+}
+.role-card--shop .role-icon { background: #efe7d6; color: #634515; }
+.role-action { display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 10px; font-size: .94rem; font-weight: 700; }
+.role-action svg { flex: none; }
+.role-reader {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 13px;
+  width: min(100%, 394px);
+  margin: 20px auto 0;
+  padding-right: 15px;
+  border: 1px solid #a9bcac;
+  border-radius: 11px;
+  background: var(--white);
+  color: var(--forest);
+  text-align: left;
+  transition: border-color .18s, background-color .18s;
+}
+.role-reader:hover { border-color: #648a71; background: var(--mint); }
+.role-reader img { width: 83px; height: 64px; object-fit: cover; border-radius: 10px 0 0 10px; }
+.role-reader strong { display: block; line-height: 1.2; }
+.role-reader strong + span { display: block; margin-top: 3px; color: var(--muted); font-size: .84rem; }
+
+.patient-showcase { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr) minmax(0, .93fr); align-items: start; gap: clamp(17px, 2.5vw, 30px); }
+.patient-stories h1 { font-size: clamp(2.45rem, 4vw, 3.7rem); }
+:root:lang(bn) .patient-stories h1 { font-size: clamp(1.95rem, 3.2vw, 3.05rem); }
+.patient-stories > p { color: var(--muted); margin-top: 11px; max-width: 38ch; line-height: 1.5; text-wrap: pretty; }
+.patient-story-label { margin: 23px 0 8px; font-size: .92rem; }
+.patient-story-list { list-style: none; display: grid; gap: 3px; }
+.patient-story-list button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 5px;
+  min-height: 44px;
+  padding: 5px 9px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: var(--muted);
+  font-size: .92rem;
+  font-weight: 600;
+  text-align: left;
+}
+.patient-story-list button svg { flex: none; }
+.patient-story-list button:hover { background: var(--white); }
+.patient-story-list [aria-pressed="true"] { border-color: #a1b69f; background: var(--mint); color: var(--forest); }
+.patient-story-select { display: none; }
+.patient-phone { padding: 8px; border: 1px solid #344e40; border-radius: 34px; background: #172921; box-shadow: 0 15px 32px -20px #203e30aa; }
+.patient-phone-display {
+  display: flex;
+  flex-direction: column;
+  min-height: 462px;
+  padding: 17px;
+  border-radius: 26px;
+  background: var(--white);
+}
+.patient-phone-brand { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 9px; padding: 0 1px 13px; color: var(--forest); }
+.patient-phone-brand strong { font-size: 1.34rem; }
+.patient-phone-brand > span { color: var(--muted); font-size: .78rem; }
+.patient-live { display: grid; flex: 1; }
+.patient-screen {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 248px;
+  padding: clamp(15px, 2vw, 24px);
+  border-radius: 15px;
+  background: var(--mint);
+  color: var(--forest);
+}
+.patient-screen[data-tone="urgent"] { background: #f5dfd6; color: #732c22; }
+.patient-screen[data-tone="review"] { background: #f3e9d7; color: #614516; }
+.patient-screen-icon { display: grid; place-items: center; width: 49px; height: 49px; margin-bottom: 4px; border-radius: 12px; background: #fff9; }
+.patient-screen-label { font-size: .82rem; font-weight: 700; }
+.patient-screen-message, .patient-screen h2 { font: 500 clamp(1.59rem, 2.38vw, 2.16rem)/1.06 "Newsreader", Georgia, serif; letter-spacing: -.025em; overflow-wrap: anywhere; text-wrap: pretty; }
+:root:lang(bn) :is(.patient-screen-message, .patient-screen h2) { font: 700 clamp(1.38rem, 2.1vw, 1.85rem)/1.18 "Hind Siliguri", sans-serif; letter-spacing: 0; }
+.patient-screen h2 + p { font-size: .94rem; line-height: 1.45; text-wrap: pretty; }
+.patient-player { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+.patient-player .button { flex: 1 0 auto; font-size: .82rem; }
+.patient-play { background: var(--forest); color: var(--white); }
+.patient-play:hover { background: #26553e; }
+.patient-pipeline { padding: 15px; border: 1px solid var(--line); border-radius: 13px; background: var(--white); color: var(--forest); }
+.patient-pipeline h2 { padding: 3px 3px 13px; font-size: 1rem; }
+.patient-pipeline ol { list-style: none; display: grid; gap: 4px; }
+.patient-pipeline button { display: flex; align-items: flex-start; gap: 9px; width: 100%; min-height: 48px; padding: 8px; border: 1px solid transparent; border-radius: 8px; text-align: left; }
+.patient-pipeline button[aria-current] { border-color: #a1b69f; background: #edf3e8; }
+.patient-pipeline button:hover { background: #edf3e8; }
+.patient-stage-icon { display: grid; flex: none; place-items: center; width: 29px; height: 29px; border-radius: 8px; background: #edf1e8; }
+.patient-pipeline :is([aria-current], [data-complete="true"]) .patient-stage-icon { background: #d6e8ce; }
+.patient-pipeline strong { display: block; margin-top: 2px; font-size: .9rem; line-height: 1.22; }
+.patient-pipeline strong + span { display: block; margin-top: 4px; color: var(--muted); font-size: .81rem; line-height: 1.35; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .patient-screen > * { animation: patient-reveal .34s both cubic-bezier(.2, .7, .25, 1); }
+  .patient-screen > :nth-child(3), .patient-screen > :nth-child(4) { animation-delay: .07s; }
+}
+@keyframes patient-reveal {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 1000px) {
+  .header-inner .main-nav { gap: 9px; }
+}
+@media (max-width: 850px) {
+  .header-inner[data-pharmacy="true"] { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; padding-top: 8px; }
+  .header-inner .main-nav { grid-column: 1 / -1; grid-row: 2; justify-content: space-between; }
+  .main-nav button { min-height: 43px; }
+  .patient-showcase { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); }
+  .patient-pipeline { grid-column: 1; }
+  .patient-phone { grid-row: 1 / span 2; grid-column: 2; }
+  .patient-story-list { display: none; }
+  .patient-story-select { position: relative; display: block; }
+  .patient-story-select select {
+    appearance: none;
+    width: 100%;
+    min-height: 45px;
+    padding: 7px 34px 7px 9px;
+    border: 1px solid #a1b69f;
+    border-radius: 8px;
+    background: var(--white);
+    color: var(--forest);
+    text-overflow: ellipsis;
+    font-weight: 700;
+  }
+  .patient-story-select svg { position: absolute; top: 14px; right: 10px; pointer-events: none; }
+}
+@media (max-width: 600px) {
+  .header-inner { min-height: 64px; padding-top: 0; }
+  .header-inner .main-nav { gap: 2px; }
+  .header-inner .main-nav button { font-size: .77rem; }
+  .role-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 23px; }
+  .role-card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 5px 11px; }
+  .role-card > strong + span, .role-card .role-action { grid-column: 2; }
+  .role-icon { grid-row: 1 / span 2; align-self: start; width: 39px; height: 39px; margin: 0; }
+  .role-icon svg { width: 22px; }
+  .role-action { padding-top: 4px; }
+  .patient-showcase { grid-template-columns: minmax(0, 1fr); }
+  .patient-phone { grid-area: auto; width: min(100%, 440px); margin-inline: auto; }
+  .patient-phone-display { min-height: 352px; }
+  .patient-screen { min-height: 211px; }
+  .patient-pipeline { grid-column: auto; }
+}
+@media (max-width: 390px) {
+  .header-controls { gap: 5px; }
+  .header-controls .role-switch svg, .header-inner .main-nav svg { display: none; }
+  .header-controls .language button { padding-inline: 7px; }
+}

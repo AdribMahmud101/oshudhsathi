@@ -1,6 +1,6 @@
 # OshudhSathi · ওষুধসাথী
 
-OshudhSathi shows how a rural drug shop in Bangladesh could check for danger signs before dispensing and document a pill sample that warrants follow-up. The proposal supports UN SDG Target 3.8 on access to safe, effective and affordable essential medicines.
+OshudhSathi shows how a patient in Bangladesh could report symptoms in Bangla and how a rural drug shop could check for danger signs and document a tablet sample that warrants follow-up. The proposal supports UN SDG Target 3.8 on access to safe, effective and affordable essential medicines.
 
 [Open the live Round 1 prototype](https://oshudhsathi.adribmahmud.workers.dev/)
 
@@ -13,7 +13,8 @@ bun run dev
 
 Run `bun run lint` to check types and `bun run build` to produce static files in `dist/`. Serve that directory with any static host. There are no environment variables or API keys.
 
-- **Home** animates two supplied Bangla reports into structured facts and a rule-based decision. Start with **Antibiotic request** and select **Read the follow-up**. The new report changes the danger sign and the decision. **Check this case** carries that report into the full checklist.
+- **General user** offers eight bilingual patient stories. Select a story, then play it or step through its report, evidence and next action. The phone and system stages stay in sync. Completed triage stories can open the corresponding case at the pharmacy counter.
+- **Pharmacy counter** animates two supplied Bangla reports into structured facts and a rule-based decision. Start with **Antibiotic request** and select **Read the follow-up**. The new report changes the danger sign and the decision. **Check this case** carries that report into the full checklist.
 - **Triage** walks through three supplied cases in Bangla or English. Selecting a danger sign shows the referral pathway. The examples illustrate the interface and are not clinical instructions.
 - **Pill screening** compares two supplied optical profiles against a reference. The 3D reader illustrates the hardware. The score is the sum of absolute differences over all 48 bins divided by the reference total. The threshold is for the example. Optical screening cannot verify chemical composition.
 - **Review** lists the latest recorded decision per case, the signs behind it, and any sample flagged in the open session. Record a triage decision, then select **Explore pill screening** to open Sample B. Run the screening, flag the sample and select **Open session review**. Refreshing clears the session.

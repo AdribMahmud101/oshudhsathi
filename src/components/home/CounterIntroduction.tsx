@@ -29,7 +29,7 @@ export default function CounterIntroduction({ lang, onCase, onScreening }: Props
   return (
     <div className="counter-intro">
       <div className="counter-story">
-        <h1>{copy('Before the pill changes hands.', 'ওষুধ হাতে তুলে দেওয়ার আগে।')[lang]}</h1>
+        <h1>{copy('At the pharmacy counter.', 'ফার্মেসির কাউন্টারে।')[lang]}</h1>
         <p className="counter-purpose">
           {copy('At a village drug shop, one new symptom can change the next step. Read the customer’s follow-up to see the checklist and decision update.', 'গ্রামের ওষুধের দোকানে একটি নতুন লক্ষণই পরের পদক্ষেপ বদলে দিতে পারে। ক্রেতার নতুন কথাটি পড়ে দেখুন, কীভাবে যাচাইয়ের তালিকা ও সিদ্ধান্ত বদলায়।')[lang]}
         </p>
