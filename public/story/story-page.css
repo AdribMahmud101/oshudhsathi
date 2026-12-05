@@ -51,3 +51,92 @@
 }
 
 .story-page .tour { grid-template-columns: minmax(0, 1fr); }
+
+.story-page[data-fit-viewport] {
+  height: 100svh;
+  padding-block: 16px;
+}
+
+.story-page[data-fit-viewport] .tour {
+  height: 100%;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: 12px;
+}
+
+.story-page[data-fit-viewport] .story-head .eyebrow { display: none; }
+
+.story-page[data-fit-viewport] .story-head h1,
+:root:lang(bn) .story-page[data-fit-viewport] .story-head h1 {
+  font-size: clamp(1.65rem, 2.55vw, 2.55rem);
+  margin-top: 0;
+}
+
+.story-page[data-fit-viewport] .story-lede {
+  max-width: 84ch;
+  margin-top: 6px;
+  font-size: .9rem;
+  line-height: 1.45;
+}
+.story-page[data-fit-viewport] .chapter-rail { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+
+.story-page[data-fit-viewport] .chapter-chip {
+  min-height: 56px;
+  padding: 7px 8px;
+}
+
+.story-page[data-fit-viewport] .story-body {
+  grid-template-columns: clamp(270px, 25vw, 360px) minmax(0, 1fr);
+  align-items: stretch;
+  min-height: 0;
+}
+
+.story-page[data-fit-viewport] .story-panel {
+  position: static;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  padding: 14px;
+  overflow: auto;
+}
+
+.story-page[data-fit-viewport] .story-panel > * { flex-shrink: 0; }
+
+.story-page[data-fit-viewport] .story-steps {
+  flex: 1 1 auto;
+  min-height: 70px;
+  max-height: none;
+}
+
+.story-page .chapter-features summary {
+  width: fit-content;
+  color: var(--muted);
+  font-size: .82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.story-page[data-fit-viewport] .story-stage {
+  container-type: size;
+  min-height: 0;
+}
+
+.story-page[data-fit-viewport] .phone-frame,
+.story-page[data-fit-viewport] .counter-screen {
+  height: 100cqh;
+  min-height: 0;
+}
+
+.story-page[data-fit-viewport] .phone-frame { width: min(100%, clamp(320px, 54cqh, 414px)); }
+
+@container (height <= 560px) {
+  .story-page[data-fit-viewport] .phone-notch { width: 88px; height: 24px; top: 20px; }
+  .story-page[data-fit-viewport] .phone-status { padding: 12px 22px 4px; }
+  .story-page[data-fit-viewport] .phone-bar { min-height: 44px; }
+  .story-page[data-fit-viewport] .phone-home { gap: 8px; padding-inline: 14px; }
+  .story-page[data-fit-viewport] .phone-home .home-title { font-size: 1.35rem; }
+  .story-page[data-fit-viewport] .home-hero { gap: 8px; padding: 10px; }
+  .story-page[data-fit-viewport] .home-hero-mic { width: 48px; height: 48px; }
+  .story-page[data-fit-viewport] .home-hero-text strong { font-size: 1rem; }
+  .story-page[data-fit-viewport] .home-tile { padding: 8px; }
+}

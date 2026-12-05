@@ -27,6 +27,11 @@ function syncViewport() {
 }
 
 if (window.parent !== window) {
+  const desktopLayout = window.parent.matchMedia('(min-width: 960px) and (min-height: 640px)');
+  const syncLayout = () => root.toggleAttribute('data-fit-viewport', desktopLayout.matches);
+  syncLayout();
+  desktopLayout.addEventListener('change', syncLayout);
+
   syncViewport();
   window.addEventListener('resize', syncViewport);
   window.addEventListener('message', (event) => {

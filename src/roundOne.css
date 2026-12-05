@@ -276,3 +276,19 @@
 
 .workspace--story { width: 100%; padding-block: 0; }
 .patient-story-frame { display: block; width: 100%; border: 0; }
+
+@media (min-width: 960px) and (min-height: 640px) {
+  #root:has(.workspace--story) {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: 100svh;
+  }
+
+  #root:has(.workspace--story) .header-inner,
+  .workspace--story + .site-footer { width: min(1480px, 100% - 64px); }
+
+  #root:has(.workspace--story) .header-inner { min-height: 60px; }
+  .workspace--story { min-height: 0; }
+  .workspace--story .patient-story-frame { height: 100%; }
+  .workspace--story + .site-footer { min-height: 34px; }
+}
