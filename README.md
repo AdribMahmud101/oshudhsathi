@@ -13,13 +13,14 @@ bun run dev
 
 Run `bun run lint` to check types and `bun run build` to produce static files in `dist/`. Serve that directory with any static host. There are no environment variables or API keys.
 
+- **Full story** follows Rupa and Habib through seven chapters, from a Bangla voice report to the pharmacy’s review. You can play, pause, step through, restart or jump to a chapter. This player uses the original animation and browser assets from the team’s `final_prototype.zip`.
 - **General user** offers eight bilingual patient stories. Select a story, then play it or step through its report, evidence and next action. The phone and system stages stay in sync. Completed triage stories can open the corresponding case at the pharmacy counter.
 - **Pharmacy counter** animates two supplied Bangla reports into structured facts and a rule-based decision. Start with **Antibiotic request** and select **Read the follow-up**. The new report changes the danger sign and the decision. **Check this case** carries that report into the full checklist.
 - **Triage** walks through three supplied cases in Bangla or English. Selecting a danger sign shows the referral pathway. The examples illustrate the interface and are not clinical instructions.
 - **Pill screening** compares two supplied optical profiles against a reference. The 3D reader illustrates the hardware. The score is the sum of absolute differences over all 48 bins divided by the reference total. The threshold is for the example. Optical screening cannot verify chemical composition.
 - **Review** lists the latest recorded decision per case, the signs behind it, and any sample flagged in the open session. Record a triage decision, then select **Explore pill screening** to open Sample B. Run the screening, flag the sample and select **Open session review**. Refreshing clears the session.
 
-The published frontend loads only static assets. It uses no backend, database, AI model, external API, microphone access or real-world referral/notification service.
+The published frontend loads only static assets. The story plays scripted interactions with supplied example data. It uses no backend, database, AI model, external API, microphone access or real-world referral/notification service.
 
 ## Sources and tools
 

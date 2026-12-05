@@ -1,0 +1,44 @@
+.story-page {
+  padding-block: 24px 40px;
+}
+
+@media (width <= 700px) {
+  .story-page {
+    padding-block-start: 16px;
+  }
+
+  .story-page .chapter-rail {
+    display: flex;
+    overflow-x: auto;
+    padding: 3px;
+    scroll-snap-type: x proximity;
+  }
+
+  .story-page .chapter-rail li {
+    flex: 0 0 155px;
+    scroll-snap-align: start;
+  }
+
+  .story-page .chapter-chip {
+    min-height: 58px;
+  }
+
+  .story-page .story-body {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .story-page .stage-phone .phone-frame {
+    width: min(100%, 414px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-page *, .story-page *::before, .story-page *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

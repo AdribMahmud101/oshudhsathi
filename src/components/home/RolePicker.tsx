@@ -1,15 +1,16 @@
-import { ArrowRight, ArrowUpRight, HeartPulse, Store } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, HeartPulse, Play, Store } from 'lucide-react';
 import readerImage from '../../assets/optical-reader.webp';
 import { copy, type Lang } from '../../data/triageCases';
 
 type Props = {
   lang: Lang;
+  storyUrl: string;
   onGeneral: () => void;
   onPharmacy: () => void;
   onScreening: () => void;
 };
 
-export default function RolePicker({ lang, onGeneral, onPharmacy, onScreening }: Props) {
+export default function RolePicker({ lang, storyUrl, onGeneral, onPharmacy, onScreening }: Props) {
   return (
     <section className="role-picker" aria-labelledby="role-title">
       <h1 id="role-title">{copy('Before the pill changes hands.', 'ওষুধ হাতে তুলে দেওয়ার আগে।')[lang]}</h1>
@@ -17,6 +18,10 @@ export default function RolePicker({ lang, onGeneral, onPharmacy, onScreening }:
         'At a village drug shop, one symptom can change what happens next. Follow the decision from a Bangla voice report to the pharmacy counter.',
         'গ্রামের ওষুধের দোকানে একটি লক্ষণই বদলে দিতে পারে পরের পদক্ষেপ। বাংলায় বলা সমস্যা থেকে ফার্মেসির কাউন্টার পর্যন্ত দেখুন কীভাবে সিদ্ধান্ত বদলায়।',
       )[lang]}</p>
+      <a className="button button--primary role-story-link" href={storyUrl}>
+        <Play size={17} aria-hidden="true" />
+        {copy('Play Rupa and Habib’s story', 'রূপা ও হাবিবের পুরো গল্প দেখুন')[lang]}
+      </a>
       <div className="role-grid">
         <button type="button" className="role-card role-card--patient" onClick={onGeneral}>
           <span className="role-icon"><HeartPulse size={25} aria-hidden="true" /></span>

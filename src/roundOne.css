@@ -272,3 +272,11 @@
   .header-controls .role-switch svg, .header-inner .main-nav svg { display: none; }
   .header-controls .language button { padding-inline: 7px; }
 }
+
+.role-story-link { margin-top: 20px; }
+.header-controls .story-link { white-space: nowrap; }
+
+@media (max-width: 620px) {
+  .header-controls .story-link { min-width: 42px; min-height: 42px; padding: 0; justify-content: center; }
+  .header-controls .story-link span { display: none; }
+}
