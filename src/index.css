@@ -266,6 +266,7 @@ summary::-webkit-details-marker { display: none; }
   from { opacity: 0; transform: translateY(7px); }
 }
 .hardware-heading p { margin-top: 5px; color: var(--muted); font-size: .88rem; }
+.screening-jump { display: none; }
 .hardware-controls { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 12px; color: var(--muted); font-size: .8rem; }
 .hardware-controls > div { display: flex; gap: 8px; flex-wrap: wrap; }
 .hardware-stage { overflow: hidden; border-radius: 7px; background: #d5e1de; height: clamp(310px, 32vw, 438px); margin-block: 14px 12px; }
@@ -314,7 +315,12 @@ summary::-webkit-details-marker { display: none; }
   .triage-layout, .screening-layout, .review-layout { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .case-sheet, .chart-sheet, .hardware { padding: 16px; }
   .decision { padding: 21px; }
-  .hardware-stage { height: clamp(232px, 65vw, 310px); }
+  .screening-jump { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 4px; }
+  .hardware-stage { height: clamp(188px, 55vw, 290px); margin-top: 4px; }
+  .chart-heading h2 { scroll-margin-top: 16px; }
+  .hardware-controls > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+  .hardware-controls .button { min-height: 44px; text-align: center; padding-inline: 7px; }
+  .hardware-controls .button svg { flex: none; }
   .review-layout { gap: 24px; }
   .site-footer { min-height: 55px; flex-wrap: wrap; }
 }
@@ -338,7 +344,7 @@ summary::-webkit-details-marker { display: none; }
   gap: clamp(28px, 3.6vw, 50px) clamp(30px, 5.2vw, 76px);
 }
 .counter-story { grid-area: story; padding-top: clamp(0px, 2.7vw, 38px); }
-.counter-story h1 { font: 500 clamp(3.15rem, 6.25vw, 6rem)/.98 "Newsreader", Georgia, serif; letter-spacing: -.038em; color: var(--forest); max-width: 11ch; }
+.counter-story h1 { font: 500 clamp(3.15rem, 5.6vw, 5.25rem)/.98 "Newsreader", Georgia, serif; letter-spacing: -.038em; color: var(--forest); text-wrap: balance; }
 :root:lang(bn) .counter-story h1 { font: 700 clamp(2.6rem, 5.4vw, 4.45rem)/1.09 "Hind Siliguri", sans-serif; letter-spacing: 0; max-width: 12ch; }
 .counter-purpose { max-width: 42ch; margin-top: 18px; color: var(--muted); font-size: clamp(1rem, 1.65vw, 1.17rem); line-height: 1.55; }
 .counter-start { min-height: 44px; gap: 12px; padding-inline: 15px; }

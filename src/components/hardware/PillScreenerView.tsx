@@ -122,6 +122,9 @@ export default function PillScreenerView({ lang, initialSample, flagged, onFlag,
           <div className="hardware-heading">
             <h2 id="reader-heading">{copy('Optical reader', 'অপটিক্যাল রিডার')[lang]}</h2>
             <p>{copy('The sensor counts particles as the tablet breaks apart.', 'ট্যাবলেট ভাঙার সময় সেন্সর কণা গোনে।')[lang]}</p>
+            <a className="text-button screening-jump" href="#profiles-heading">
+              {copy('Go to screening controls', 'যাচাইয়ের নিয়ন্ত্রণে যান')[lang]}<ChevronDown size={16} aria-hidden="true" />
+            </a>
           </div>
           <div className="hardware-stage">
             <Suspense fallback={<p role="status">{copy('Loading reader…', 'রিডার লোড হচ্ছে…')[lang]}</p>}>
@@ -142,7 +145,7 @@ export default function PillScreenerView({ lang, initialSample, flagged, onFlag,
         <div className="screening-evidence">
           <section className="chart-sheet" aria-labelledby="profiles-heading">
             <div className="chart-heading">
-              <h2 id="profiles-heading">{copy('Recorded profiles', 'রেকর্ড করা প্রোফাইল')[lang]}</h2>
+              <h2 id="profiles-heading" tabIndex={-1}>{copy('Recorded profiles', 'রেকর্ড করা প্রোফাইল')[lang]}</h2>
               <div className="segmented" role="group" aria-label={copy('Sample', 'নমুনা')[lang]}>
                 {samples.map((id) => <button key={id} type="button" aria-pressed={id === sample} onClick={() => {
                   if (id === sample) return;

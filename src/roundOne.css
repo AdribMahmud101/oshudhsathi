@@ -137,8 +137,9 @@
 .patient-screen-message, .patient-screen h2 { font: 500 clamp(1.59rem, 2.38vw, 2.16rem)/1.06 "Newsreader", Georgia, serif; letter-spacing: -.025em; overflow-wrap: anywhere; text-wrap: pretty; }
 :root:lang(bn) :is(.patient-screen-message, .patient-screen h2) { font: 700 clamp(1.38rem, 2.1vw, 1.85rem)/1.18 "Hind Siliguri", sans-serif; letter-spacing: 0; }
 .patient-screen h2 + p { font-size: .94rem; line-height: 1.45; text-wrap: pretty; }
-.patient-player { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
-.patient-player .button { flex: 1 0 auto; font-size: .82rem; }
+.patient-player { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 7px; margin-top: 12px; }
+.patient-player .button { min-height: 44px; padding-inline: 8px; text-align: center; text-wrap: balance; font-size: .82rem; }
+.patient-player svg { flex: none; }
 .patient-play { background: var(--forest); color: var(--white); }
 .patient-play:hover { background: #26553e; }
 .patient-pipeline { padding: 15px; border: 1px solid var(--line); border-radius: 13px; background: var(--white); color: var(--forest); }
@@ -167,8 +168,10 @@
 @media (max-width: 850px) {
   .header-inner[data-pharmacy="true"] { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; padding-top: 8px; }
   .header-inner .main-nav { grid-column: 1 / -1; grid-row: 2; justify-content: space-between; }
-  .main-nav button { min-height: 43px; }
-  .patient-showcase { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); }
+  .main-nav button { min-height: 44px; }
+}
+@media (max-width: 1020px) {
+  .patient-showcase { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); grid-template-rows: auto 1fr; }
   .patient-pipeline { grid-column: 1; }
   .patient-phone { grid-row: 1 / span 2; grid-column: 2; }
   .patient-story-list { display: none; }
@@ -197,7 +200,7 @@
   .role-icon { grid-row: 1 / span 2; align-self: start; width: 39px; height: 39px; margin: 0; }
   .role-icon svg { width: 22px; }
   .role-action { padding-top: 4px; }
-  .patient-showcase { grid-template-columns: minmax(0, 1fr); }
+  .patient-showcase { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
   .patient-phone { grid-area: auto; width: min(100%, 440px); margin-inline: auto; }
   .patient-phone-display { min-height: 352px; }
   .patient-screen { min-height: 211px; }
@@ -205,6 +208,11 @@
 }
 @media (max-width: 390px) {
   .header-controls { gap: 5px; }
+  .header-inner .brand { gap: 6px; }
+  .header-inner .brand-name > span { font-size: 18px; }
+  .header-inner .brand-mark { width: 32px; height: 32px; }
+  .header-controls .role-switch { white-space: normal; padding-inline: 7px; text-align: center; }
   .header-controls .role-switch svg, .header-inner .main-nav svg { display: none; }
   .header-controls .language button { padding-inline: 7px; }
+  .patient-phone-display { padding: 13px; }
 }
