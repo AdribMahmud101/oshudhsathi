@@ -13,7 +13,7 @@ bun run dev
 
 Run `bun run lint` to check types and `bun run build` to produce static files in `dist/`. Serve that directory with any static host. There are no environment variables or API keys.
 
-- **Full story** follows Rupa and Habib through seven chapters, from a Bangla voice report to the pharmacy’s review. You can play, pause, step through, restart or jump to a chapter. This player uses the original animation and browser assets from the team’s `final_prototype.zip`.
+- The prototype opens with **Full story**. Use the close button to reach the role picker. The story follows Rupa and Habib through seven chapters, from a Bangla voice report to the pharmacy’s review. You can play, pause, step through, restart or jump to a chapter. This player uses the original animation and browser assets from the team’s `final_prototype.zip`.
 - **General user** offers eight bilingual patient stories. Select a story, then play it or step through its report, evidence and next action. The phone and system stages stay in sync. Completed triage stories can open the corresponding case at the pharmacy counter.
 - **Pharmacy counter** animates two supplied Bangla reports into structured facts and a rule-based decision. Start with **Antibiotic request** and select **Read the follow-up**. The new report changes the danger sign and the decision. **Check this case** carries that report into the full checklist.
 - **Triage** walks through three supplied cases in Bangla or English. Selecting a danger sign shows the referral pathway. The examples illustrate the interface and are not clinical instructions.

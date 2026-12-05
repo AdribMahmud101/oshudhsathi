@@ -1,4 +1,4 @@
-import { mountStory } from './assets/index-CPd4gEE5.js';
+import { mountStory } from './assets/story-player.js';
 
 const params = new URLSearchParams(location.search);
 const lang = params.get('lang') === 'en' ? 'en' : 'bn';
@@ -10,9 +10,10 @@ document.title = lang === 'bn' ? 'রূপা ও হাবিব · OshudhSath
 
 mountStory(document.getElementById('root'), {
   lang,
+  autoPlay: params.get('autoplay') === '1' && !matchMedia('(prefers-reduced-motion: reduce)').matches,
   onExit() {
     const home = new URL('../', location.href);
-    if (returnViews.includes(returnView)) home.searchParams.set('view', returnView);
+    home.searchParams.set('view', returnViews.includes(returnView) ? returnView : 'home');
     if (lang === 'en') home.searchParams.set('lang', 'en');
     const referrer = document.referrer ? new URL(document.referrer) : null;
     const fromLauncher = params.has('from') && referrer?.origin === home.origin

@@ -62,8 +62,7 @@ export default function App() {
   function changeView(next: View) {
     if (next === view) return;
     const url = new URL(window.location.href);
-    if (next === 'home') url.searchParams.delete('view');
-    else url.searchParams.set('view', next);
+    url.searchParams.set('view', next);
     url.hash = '';
     window.history.pushState(null, '', url);
     showView(next);
