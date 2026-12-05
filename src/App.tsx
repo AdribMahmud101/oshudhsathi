@@ -1,8 +1,8 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { BookOpen, Cross, FlaskConical, HeartPulse, ListChecks, NotebookText, Store } from 'lucide-react';
+import { Cross, FlaskConical, HeartPulse, ListChecks, NotebookText, Store } from 'lucide-react';
 import CounterIntroduction from './components/home/CounterIntroduction';
 import RolePicker from './components/home/RolePicker';
-import PatientShowcase from './components/public/PatientShowcase';
+import PatientStory from './components/public/PatientStory';
 import TriageWorkbench, { type CaseReview } from './components/triage/TriageWorkbench';
 import PartnerDashboard from './components/impact/PartnerDashboard';
 import { type PillSampleId } from './data/groverDataset';
@@ -24,8 +24,12 @@ function currentView(): View {
   return value === 'patient' ? value : views.find(({ id }) => id === value)?.id ?? 'home';
 }
 
+function currentLanguage(): Lang {
+  return new URLSearchParams(window.location.search).get('lang') === 'en' ? 'en' : 'bn';
+}
+
 export default function App() {
-  const [lang, setLang] = useState<Lang>(() => new URLSearchParams(window.location.search).get('lang') === 'en' ? 'en' : 'bn');
+  const [lang, setLang] = useState(currentLanguage);
   const [view, setView] = useState(currentView);
   const [caseVisit, setCaseVisit] = useState<{ id: CaseId; count: number; hasFollowUp: boolean }>({
     id: 'cold', count: 0, hasFollowUp: false,
@@ -37,7 +41,6 @@ export default function App() {
   const [screeningOpened, setScreeningOpened] = useState(view === 'screening');
   const main = useRef<HTMLElement>(null);
   const pharmacy = view !== 'home' && view !== 'patient';
-  const storyUrl = `${import.meta.env.BASE_URL}story/?${new URLSearchParams({ lang, from: view })}`;
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -45,6 +48,7 @@ export default function App() {
 
   useEffect(() => {
     function onBackOrForward() {
+      setLang(currentLanguage());
       const next = currentView();
       if (next !== view) showView(next);
     }
@@ -66,6 +70,14 @@ export default function App() {
     url.hash = '';
     window.history.pushState(null, '', url);
     showView(next);
+  }
+
+  function changeLanguage(next: Lang) {
+    setLang(next);
+    const url = new URL(window.location.href);
+    if (next === 'en') url.searchParams.set('lang', next);
+    else url.searchParams.delete('lang');
+    window.history.replaceState(null, '', url);
   }
 
   function openCounterCase(id: CaseId, hasFollowUp: boolean) {
@@ -104,23 +116,20 @@ export default function App() {
             ))}
           </nav>}
           <div className="header-controls">
-            {view !== 'home' && <a className="button button--outline story-link" href={storyUrl} aria-label={copy('Full story', 'পুরো গল্প')[lang]}>
-              <BookOpen size={16} aria-hidden="true" /><span>{copy('Full story', 'পুরো গল্প')[lang]}</span>
-            </a>}
             {view !== 'home' && <button type="button" className="role-switch button button--outline" onClick={() => changeView(pharmacy ? 'patient' : 'counter')}>
               {pharmacy ? <HeartPulse size={16} aria-hidden="true" /> : <Store size={16} aria-hidden="true" />}
               {pharmacy ? copy('General user', 'সাধারণ')[lang] : copy('Pharmacy', 'ফার্মেসি')[lang]}
             </button>}
             <div className="language" role="group" aria-label={copy('Language', 'ভাষা')[lang]}>
-              <button type="button" lang="bn" aria-pressed={lang === 'bn'} onClick={() => setLang('bn')}>বাংলা</button>
-              <button type="button" lang="en" aria-pressed={lang === 'en'} onClick={() => setLang('en')}>EN</button>
+              <button type="button" lang="bn" aria-pressed={lang === 'bn'} onClick={() => changeLanguage('bn')}>বাংলা</button>
+              <button type="button" lang="en" aria-pressed={lang === 'en'} onClick={() => changeLanguage('en')}>EN</button>
             </div>
           </div>
         </div>
       </header>
-      <main className={`shell workspace${view === 'counter' ? ' workspace--home' : ''}`} id="main" ref={main} tabIndex={-1}>
-        {view === 'home' && <RolePicker lang={lang} storyUrl={storyUrl} onGeneral={() => changeView('patient')} onPharmacy={() => changeView('counter')} onScreening={() => openScreening('ok')} />}
-        <div hidden={view !== 'patient'}><PatientShowcase active={view === 'patient'} lang={lang} onLanguageChange={setLang} onPharmacy={openCounterCase} /></div>
+      <main className={`shell workspace${view === 'counter' ? ' workspace--home' : view === 'patient' ? ' workspace--story' : ''}`} id="main" ref={main} tabIndex={-1}>
+        {view === 'home' && <RolePicker lang={lang} onGeneral={() => changeView('patient')} onPharmacy={() => changeView('counter')} onScreening={() => openScreening('ok')} />}
+        {view === 'patient' && <PatientStory lang={lang} onExit={() => changeView('home')} />}
         <div hidden={view !== 'counter'}><CounterIntroduction lang={lang} onCase={openCounterCase} onScreening={() => openScreening('ok')} /></div>
         <div hidden={view !== 'triage'}><TriageWorkbench key={caseVisit.count} lang={lang} initialCaseId={caseVisit.id} initialFollowUp={caseVisit.hasFollowUp} reviews={reviews}
           onSessionReview={() => changeView('review')}

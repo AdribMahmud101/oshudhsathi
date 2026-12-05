@@ -3,16 +3,12 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#f7f7ee">
-    <title>রূপা ও হাবিব · OshudhSathi</title>
-    <link rel="stylesheet" href="./assets/index-Wp1txQcA.css">
-    <link rel="stylesheet" href="./story-page.css">
-    <script type="module" src="./story-page.js"></script>
+    <title>ওষুধসাথী · OshudhSathi</title>
+    <script type="module">
+      const target = new URL('../?view=patient', location.href);
+      if (new URLSearchParams(location.search).get('lang') === 'en') target.searchParams.set('lang', 'en');
+      location.replace(target);
+    </script>
   </head>
-  <body>
-    <main id="root" class="shell shell--wide story-page">
-      <p id="story-loading" role="status">গল্প খুলছে…</p>
-      <noscript><a href="../?view=home">ওষুধসাথীর প্রথম পাতা</a></noscript>
-    </main>
-  </body>
+  <body><a href="../?view=patient">রূপা ও হাবিবের গল্প · Rupa and Habib’s story</a></body>
 </html>

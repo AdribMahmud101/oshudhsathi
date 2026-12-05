@@ -42,3 +42,12 @@
     scroll-behavior: auto !important;
   }
 }
+
+.story-page .phone-frame { height: min(840px, calc(var(--story-viewport-height, 100svh) - 64px)); }
+.story-page .counter-screen { height: min(860px, calc(var(--story-viewport-height, 100svh) - 40px)); }
+
+@media (width <= 520px) {
+  .story-page .phone-frame { height: clamp(560px, calc(var(--story-viewport-height, 100svh) * .82), 720px); }
+}
+
+.story-page .tour { grid-template-columns: minmax(0, 1fr); }
